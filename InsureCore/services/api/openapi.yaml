@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: InsureCore API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate demo user
+      responses:
+        '200': {description: JWT and user}
+        '401': {description: Invalid credentials}
+  /products:
+    get:
+      summary: List active products
+      responses:
+        '200': {description: Product catalogue}
+  /quotes:
+    post:
+      summary: Calculate and create quote
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Quote created}
+  /policies/issue:
+    post:
+      summary: Issue policy from a pending quote
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Policy issued}
+  /claims:
+    post:
+      summary: Submit claim
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Claim submitted}
+  /claims/{id}/assess:
+    post:
+      summary: Record claim assessment
+      security: [{bearerAuth: []}]
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '201': {description: Assessment recorded}
+  /claims/{id}/decision:
+    post:
+      summary: Approve or reject claim
+      security: [{bearerAuth: []}]
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Decision recorded}
+  /claims/{id}/appeals:
+    post:
+      summary: Appeal rejected claim
+      security: [{bearerAuth: []}]
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '201': {description: Appeal submitted}
+  /claims/{id}/settle:
+    post:
+      summary: Idempotent sandbox settlement
+      security: [{bearerAuth: []}]
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}, {in: header, name: Idempotency-Key, required: true, schema: {type: string}}]
+      responses:
+        '201': {description: Settlement recorded}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
